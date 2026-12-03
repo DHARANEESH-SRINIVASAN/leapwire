@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="338" viewBox="0 0 880 338" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <style>
+    .card { fill: #ffffff; stroke: #d0d7de; }
+    .title { fill: #1f2328; font-size: 15px; font-weight: 600; }
+    .label { fill: #59636e; font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .total { fill: #1f2328; font-size: 14px; font-weight: 600; }
+    .note { fill: #59636e; font-size: 12px; }
+    .wait { fill: #8c959f; }
+    .one { fill: #0969da; }
+    .part { fill: #ffffff; opacity: 0.55; }
+    .rule { stroke: #d0d7de; }
+    @media (prefers-color-scheme: dark) {
+      .card { fill: #0d1117; stroke: #30363d; }
+      .title, .total { fill: #e6edf3; }
+      .label, .note { fill: #9198a1; }
+      .wait { fill: #6e7681; }
+      .one { fill: #4493f8; }
+      .part { fill: #0d1117; }
+      .rule { stroke: #30363d; }
+    }
+  </style>
+  <rect class="card" x="0.5" y="0.5" width="879" height="337" rx="8"/>
+  <text class="title" x="24" y="36">Without Leapwire: 6 requests in 5 steps, each step waiting for the last</text>
+  <text class="label" x="24" y="64">GET /api/session</text>
+  <rect class="wait" x="250" y="51" width="111" height="18" rx="3"/>
+  <text class="label" x="24" y="90">GET /api/users/1</text>
+  <rect class="wait" x="363" y="77" width="111" height="18" rx="3"/>
+  <text class="label" x="24" y="116">GET /api/orders/43</text>
+  <rect class="wait" x="476" y="103" width="111" height="18" rx="3"/>
+  <text class="label" x="24" y="142">GET /api/customers/20</text>
+  <rect class="wait" x="589" y="129" width="111" height="18" rx="3"/>
+  <text class="label" x="24" y="168">GET /api/orders/43/lines</text>
+  <rect class="wait" x="589" y="155" width="111" height="18" rx="3"/>
+  <text class="label" x="24" y="194">GET /api/products?ids=503</text>
+  <rect class="wait" x="702" y="181" width="115" height="18" rx="3"/>
+  <text class="total" x="826" y="195">945 ms</text>
+  <line class="rule" x1="24" y1="220" x2="856" y2="220"/>
+  <text class="title" x="24" y="250">With Leapwire: 1 request, the answers streamed back together</text>
+  <text class="label" x="24" y="278">GET /api/session</text>
+  <rect class="one" x="250" y="265" width="176" height="18" rx="3"/>
+  <rect class="part" x="322" y="265" width="1.5" height="18"/>
+  <rect class="part" x="350" y="265" width="1.5" height="18"/>
+  <rect class="part" x="375" y="265" width="1.5" height="18"/>
+  <rect class="part" x="398" y="265" width="1.5" height="18"/>
+  <text class="total" x="436" y="279">294 ms</text>
+  <text class="note" x="24" y="318">Order screen of leapwire-example at a 150 ms round trip, median of 15 Chrome page loads. Totals to scale, steps schematic.</text>
+</svg>

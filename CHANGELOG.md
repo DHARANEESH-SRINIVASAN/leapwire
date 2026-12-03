@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- Built and tested against Spring Boot 4.2.0 (was 4.1.2).
+- README: a diagram of the measured order screen, 6 requests in 5 steps against one bundled response.
+
 ## [0.1.0] - 2026-11-03
 
 ### Added
