@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,6 +10,7 @@ const RUNS = Number(process.env.RUNS || 15);
 const TRAIN = Number(process.env.TRAIN || 12);
 const LATENCIES = (process.env.LAT || "40,150,300").split(",").map(Number);
 const USERS = ["alice", "bob"];
+const OUT = process.env.OUT;
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -105,10 +106,18 @@ async function load(browser, mode, user) {
   const { sessionId } = await browser.send("Target.attachToTarget", { targetId, flatten: true });
   const session = (method, params) => browser.send(method, params, sessionId);
   let api = 0;
+  const network = new Map();
   const count = (message) => {
-    if (message.sessionId === sessionId && message.method === "Network.requestWillBeSent"
-        && new URL(message.params.request.url).pathname.startsWith("/api/")) {
+    if (message.sessionId !== sessionId) {
+      return;
+    }
+    if (message.method === "Network.requestWillBeSent" && new URL(message.params.request.url).pathname.startsWith("/api/")) {
       api++;
+      const url = new URL(message.params.request.url);
+      network.set(message.params.requestId, { url: url.pathname + url.search, start: message.params.timestamp, end: null });
+    } else if ((message.method === "Network.loadingFinished" || message.method === "Network.loadingFailed")
+        && network.has(message.params.requestId)) {
+      network.get(message.params.requestId).end = message.params.timestamp;
     }
   };
   browser.listeners.add(count);
@@ -122,7 +131,15 @@ async function load(browser, mode, user) {
       headers: { authorization: "Basic " + Buffer.from(`${user}:${user}`).toString("base64") },
     });
     await session("Page.navigate", { url: `${BASE}/index.html?mode=${mode}` });
-    return { ...(await result(session)), api };
+    const loaded = await result(session);
+    const settled = Date.now();
+    while ([...network.values()].some((r) => r.end === null) && Date.now() - settled < 3000) {
+      await pause(20);
+    }
+    const requests = [...network.values()];
+    const origin = Math.min(...requests.map((r) => r.start));
+    const ms = (t) => (t === null ? null : Math.round((t - origin) * 10000) / 10);
+    return { ...loaded, api, network: requests.map((r) => ({ url: r.url, start: ms(r.start), end: ms(r.end) })) };
   } finally {
     browser.listeners.delete(count);
     await browser.send("Target.disposeBrowserContext", { browserContextId });
@@ -135,6 +152,11 @@ const median = (values) => {
 };
 
 const browser = await launch();
+const { product } = await browser.send("Browser.getVersion");
+const recordings = {};
+const pick = (loads, target) => loads.filter((l) => l.user === USERS[0])
+  .reduce((best, l) => (best === null || Math.abs(l.ms - target) < Math.abs(best.ms - target) ? l : best), null);
+const keep = (l) => ({ ms: Math.round(l.ms), api: l.api, stats: l.stats, timeline: l.timeline, network: l.network, screen: l.screen });
 try {
   await setRtt(0);
   const expected = {};
@@ -158,6 +180,7 @@ try {
     const times = { plain: [], leapwire: [] };
     const requests = { plain: [], leapwire: [] };
     const pushed = { used: 0, received: 0 };
+    const loads = { plain: [], leapwire: [] };
     for (const mode of ["plain", "leapwire"]) {
       for (let i = 0; i < RUNS; i++) {
         const user = USERS[i % USERS.length];
@@ -170,6 +193,7 @@ try {
           continue;
         }
         times[mode].push(loaded.ms);
+        loads[mode].push(loaded);
         requests[mode].push(loaded.api);
         if (loaded.stats) {
           pushed.used += loaded.stats.hits + loaded.stats.waits;
@@ -187,10 +211,16 @@ try {
       pushedUsed: `${pushed.used}/${pushed.received}`,
     };
     rows.push(row);
+    recordings[latency] = { plain: keep(pick(loads.plain, median(times.plain))), leapwire: keep(pick(loads.leapwire, median(times.leapwire))) };
     console.log(JSON.stringify(row));
   }
   console.log("mismatches:", mismatches);
   console.table(rows);
+  if (OUT) {
+    const recorded = { recordedAt: new Date().toISOString().slice(0, 10), browser: product, runs: RUNS, train: TRAIN, mismatches, rows, recordings };
+    writeFileSync(OUT, JSON.stringify(recorded, null, 1) + "\n");
+    console.log("wrote", OUT);
+  }
 } finally {
   await setRtt(0).catch(() => {});
   await browser.close();

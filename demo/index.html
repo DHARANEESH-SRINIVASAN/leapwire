@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leapwire live demo</title>
+<meta name="description" content="Replay of a recorded run: a Spring Boot screen whose 6 dependent API calls arrive in one round trip with Leapwire.">
+<meta property="og:title" content="Leapwire: a screen's whole chain of API calls in one round trip">
+<meta property="og:description" content="Replay of a real recorded run in Chrome: 6 dependent requests, 944 ms without Leapwire, 1 request and 294 ms with it.">
+<meta property="og:image" content="https://dharaneesh-srinivasan.github.io/leapwire/social.png">
+<meta property="og:url" content="https://dharaneesh-srinivasan.github.io/leapwire/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<main>
+  <header class="intro">
+    <p class="kicker"><a href="https://github.com/DHARANEESH-SRINIVASAN/leapwire">Leapwire</a> · live demo</p>
+    <h1>Six dependent API calls, one round trip</h1>
+    <p class="lede">This page replays a real recorded run with its real timings: the example Spring Boot app behind Spring Security, loaded in Chrome through a network with a fixed round-trip delay. The app's code is identical on both sides and makes the same six <code>fetch</code> calls. On the right, the server has learned the chain and streams every answer back in the first response.</p>
+  </header>
+
+  <section class="controls" aria-label="Replay controls">
+    <div class="control"><span class="caption" id="rtt-caption">Round trip</span><div class="group" role="radiogroup" aria-labelledby="rtt-caption" id="rtt"></div></div>
+    <div class="control"><span class="caption" id="speed-caption">Speed</span><div class="group" role="radiogroup" aria-labelledby="speed-caption" id="speed"></div></div>
+    <button type="button" id="play" class="play">Replay</button>
+  </section>
+
+  <section class="panels">
+    <article class="panel" id="plain"></article>
+    <article class="panel" id="leapwire"></article>
+  </section>
+
+  <section class="legend" aria-label="Legend">
+    <span><i class="swatch net"></i>network request</span>
+    <span><i class="swatch lw"></i>Leapwire bundle request</span>
+    <span><i class="swatch part"></i>answered from the bundle, no network</span>
+  </section>
+
+  <section class="measured">
+    <h2>Measured</h2>
+    <p id="method" class="note"></p>
+    <div class="table-wrap"><table id="rows"></table></div>
+    <p class="note">The replay shows the load of one user that is closest to the median. Run it yourself: <a href="https://github.com/DHARANEESH-SRINIVASAN/leapwire#run-it-yourself">bench/run.mjs</a>.</p>
+  </section>
+
+  <footer>
+    <a href="https://github.com/DHARANEESH-SRINIVASAN/leapwire">GitHub</a>
+    <a href="https://github.com/DHARANEESH-SRINIVASAN/leapwire/blob/main/docs/PROTOCOL.md">Protocol</a>
+    <a href="https://www.npmjs.com/package/leapwire">npm</a>
+    <a href="https://central.sonatype.com/artifact/io.github.dharaneesh-srinivasan/leapwire-spring-boot-starter">Maven Central</a>
+  </footer>
+</main>
+<script type="module" src="demo.js"></script>
+</body>
+</html>

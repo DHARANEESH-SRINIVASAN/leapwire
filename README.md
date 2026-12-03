@@ -9,6 +9,8 @@
 
 ![The order screen without Leapwire: 6 requests in 5 dependent steps, 945 ms. With Leapwire: 1 request, 294 ms.](docs/waterfall.svg)
 
+**[▶ Live demo](https://dharaneesh-srinivasan.github.io/leapwire/)**: a replay of a recorded run with its real timings, both versions of the screen side by side.
+
 ## The problem: request waterfalls
 
 Most screens load their data as a chain, because each request needs a value from the previous answer:
@@ -44,6 +46,8 @@ Measured in headless Chrome against the [example app](leapwire-example): the 6-c
 | 300 ms | 1,687 ms | **443 ms** | 3.8× | 6 → **1** |
 
 Every one of the 90 Leapwire page loads showed exactly the data the same user gets without Leapwire, and all 75 pushed responses were used: no speculative request was wasted. The gain grows with the depth of the chain and the latency of the network. A screen whose requests are already independent, or a fast office network, gains much less.
+
+Re-run on 2026-12-03 with Spring Boot 4.2.0 and Chrome 158: 382 → 187, 944 → 294 and 1,695 → 444 ms, again 6 requests to 1, 75 of 75 pushed responses used and no mismatches. That run, with the timing of every call, is the [live demo](https://dharaneesh-srinivasan.github.io/leapwire/)'s [`demo/recording.json`](demo/recording.json).
 
 ## Quick start
 
@@ -120,7 +124,7 @@ Call `setRoute` on every screen change. React Native's `fetch` cannot stream res
 - Spring MVC on a servlet container, plain HTTP between the server and itself. With `server.ssl` enabled Leapwire stays off and logs why. WebFlux is not supported.
 - JSON responses to GET requests only. Rules are learned per screen route, so screens that branch differently between users only get the parts they share.
 - Speculative requests see `127.0.0.1` as the client address and no forwarded headers. Mark endpoints that depend on them with `@LeapwireSkip`.
-- Tested on Tomcat with Spring Boot 4.2.0 on JDK 17, 21 and 25 (the results above were measured on 4.1.2). Jetty, HTTP/2 and Spring Session have not been tested yet.
+- Tested on Tomcat with Spring Boot 4.2.0 on JDK 17, 21 and 25. Jetty, HTTP/2 and Spring Session have not been tested yet.
 
 ## Run it yourself
 
@@ -141,7 +145,7 @@ cd bench && LISTEN=8098 TARGET=8099 node rtt-proxy.mjs
 cd bench && node run.mjs
 ```
 
-Set `CHROME` to the Chrome binary if it is not `/usr/bin/google-chrome`.
+Set `CHROME` to the Chrome binary if it is not `/usr/bin/google-chrome`. With `OUT=../demo/recording.json` the run also writes the timing of every call for the load closest to the median, which is what the live demo replays.
 
 ## Tests
 
