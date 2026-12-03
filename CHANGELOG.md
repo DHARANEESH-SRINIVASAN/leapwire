@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- Live demo on GitHub Pages (`demo/`): replays a recorded benchmark run with the real timing of every call, without and with Leapwire, at 40, 150 and 300 ms round trips.
+- `bench/run.mjs` writes the per-call timeline, the browser's network requests and the screen data of the load closest to the median when `OUT` is set.
+
 ### Changed
 - Built and tested against Spring Boot 4.2.0 (was 4.1.2).
 - README: a diagram of the measured order screen, 6 requests in 5 steps against one bundled response.
