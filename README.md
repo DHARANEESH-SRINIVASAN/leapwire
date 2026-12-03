@@ -7,6 +7,8 @@
 
 **A screen's whole chain of dependent API calls in one round trip, without changing your code.** Leapwire is a Spring Boot starter and a small npm package. The server learns, from ordinary traffic, which API calls a screen makes after each other, and once it is sure, it answers the first call with the whole chain in one streamed response.
 
+![The order screen without Leapwire: 6 requests in 5 dependent steps, 945 ms. With Leapwire: 1 request, 294 ms.](docs/waterfall.svg)
+
 ## The problem: request waterfalls
 
 Most screens load their data as a chain, because each request needs a value from the previous answer:
@@ -118,7 +120,7 @@ Call `setRoute` on every screen change. React Native's `fetch` cannot stream res
 - Spring MVC on a servlet container, plain HTTP between the server and itself. With `server.ssl` enabled Leapwire stays off and logs why. WebFlux is not supported.
 - JSON responses to GET requests only. Rules are learned per screen route, so screens that branch differently between users only get the parts they share.
 - Speculative requests see `127.0.0.1` as the client address and no forwarded headers. Mark endpoints that depend on them with `@LeapwireSkip`.
-- Tested on Tomcat with Spring Boot 4.1.2, on JDK 17 and 25. Jetty, HTTP/2 and Spring Session have not been tested yet.
+- Tested on Tomcat with Spring Boot 4.2.0 on JDK 17, 21 and 25 (the results above were measured on 4.1.2). Jetty, HTTP/2 and Spring Session have not been tested yet.
 
 ## Run it yourself
 
